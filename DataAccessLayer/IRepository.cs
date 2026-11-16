@@ -24,5 +24,5 @@ public interface IRepository<T>
     /// Удаляет запись по идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор удаляемой записи.</param>
-    void Delete(int id);
+    bool Delete(int id);
 }

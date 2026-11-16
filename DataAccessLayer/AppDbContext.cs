@@ -8,18 +8,24 @@ namespace DataAccessLayer;
 /// </summary>
 public class AppDbContext : DbContext
 {
+    private readonly DatabaseOptions options;
+
+    public AppDbContext(DatabaseOptions options)
+    {
+        this.options = options ?? throw new ArgumentNullException(nameof(options));
+    }
     /// <summary>
     /// Набор студентов (таблица Students).
     /// </summary>
     public DbSet<Student> Students => Set<Student>();
 
     /// <summary>
-    /// Настраивает подключение: используется SQL Server (LocalDB) со строкой из DbSettings.
+    /// Настраивает подключение SQL Server из явно переданных параметров.
     /// </summary>
     /// <param name="optionsBuilder">Построитель параметров контекста.</param>
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlServer(DbSettings.ConnectionString);
+        optionsBuilder.UseSqlServer(options.ConnectionString);
     }
 
     /// <summary>

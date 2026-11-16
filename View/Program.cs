@@ -19,11 +19,11 @@ internal class Program
 
         try
         {
-            logic = new BusinessLogic(mode);
+            logic = BusinessLogicFactory.Create(mode);
         }
-        catch (Exception ex)
+        catch (StorageUnavailableException ex)
         {
-            Console.WriteLine("Не удалось подключиться к базе данных:\n" + (ex.InnerException ?? ex).Message);
+            Console.WriteLine(ex.Message);
             return;
         }
 
@@ -50,13 +50,20 @@ internal class Program
             {
                 Console.Clear();
 
-                switch (selected)
+                try
                 {
-                    case 0: ShowStudents(); break;
-                    case 1: AddStudent(); break;
-                    case 2: DeleteStudent(); break;
-                    case 3: ShowHistogram(); break;
-                    case 4: return;
+                    switch (selected)
+                    {
+                        case 0: ShowStudents(); break;
+                        case 1: AddStudent(); break;
+                        case 2: DeleteStudent(); break;
+                        case 3: ShowHistogram(); break;
+                        case 4: return;
+                    }
+                }
+                catch (StorageUnavailableException ex)
+                {
+                    Console.WriteLine(ex.Message);
                 }
 
                 Console.WriteLine("\nНажмите любую клавишу, чтобы вернуться в меню...");
@@ -106,8 +113,8 @@ internal class Program
         Console.WriteLine($"{"ID",-4}{"Имя",-25}{"Специальность",-25}{"Группа",-10}");
         for (int i = 0; i < studentsData.Length; i++)
         {
-            // studentsData[i][0] — Имя, [1] — Специальность, [2] — Группа
-            Console.WriteLine($"{i,-4}{studentsData[i][0],-25}{studentsData[i][1],-25}{studentsData[i][2],-10}");
+            // [0] — ФИО, [1] — специальность, [2] — группа, [3] — настоящий ID
+            Console.WriteLine($"{studentsData[i][3],-4}{studentsData[i][0],-25}{studentsData[i][1],-25}{studentsData[i][2],-10}");
         }
     }//метод вывода студентов для консоли, использует GetStudents из BusinessLogic
 
@@ -123,15 +130,15 @@ internal class Program
         Console.Write("Группа: ");
         string group = Console.ReadLine() ?? "";
 
-        bool added = logic.AddStudent(name,speciality,group);
+        var result = logic.AddStudent(name,speciality,group);
 
-        if (added == true)
+        if (result.Success)
         {
             Console.WriteLine("Студент добавлен");
         }
         else
         {
-            Console.WriteLine("Ошибка: заполните все поля");
+            Console.WriteLine(result.Error);
         }
 
     }//метод добавления студента для консоли, использует AddStudent из BusinessLogic

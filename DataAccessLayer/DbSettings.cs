@@ -1,65 +1,57 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace DataAccessLayer;
 
-/// <summary>
-/// Настройки подключения к базе данных.
-/// </summary>
 public static class DbSettings
 {
-    // Имя экземпляра LocalDB. Стандартный экземпляр - "MSSQLLocalDB".
-    // На этом компьютере автоэкземпляр MSSQLLocalDB не создаётся, поэтому используется
-    // вручную созданный экземпляр (команда: sqllocaldb create Laba2 -s).
-    // Если у вас всё работает штатно - замените на "MSSQLLocalDB".
-    /// <summary>
-    /// Имя экземпляра LocalDB (стандартный - MSSQLLocalDB).
-    /// </summary>
-    public const string Instance = "Laba2";
-
-    // Имя базы внутри экземпляра. Должно отличаться от баз, созданных раньше (Laba2DB, MSSQLLocalDB).
-    /// <summary>
-    /// Имя базы данных внутри экземпляра.
-    /// </summary>
-    public const string Database = "Laba2Students";
-
-    // Файл базы лежит в папке проекта DataAccessLayer (виден в Обозревателе решений).
-    // Он создаётся при первом запуске. Путь ищется от папки с exe вверх до папки решения,
-    // поэтому проект можно переносить в любое место на жёстком диске.
-    /// <summary>
-    /// Полный путь к файлу базы Laba2DB.mdf в папке проекта DataAccessLayer.
-    /// </summary>
-    public static readonly string DbFile = FindDbFile();
-
-    // Рабочая строка подключения: база уже прикреплена к экземпляру, файл здесь не указываем.
-    /// <summary>
-    /// Рабочая строка подключения к базе (используют EF и Dapper).
-    /// </summary>
-    public static readonly string ConnectionString =
-        $@"Server=(LocalDB)\{Instance};Database={Database};Integrated Security=True;TrustServerCertificate=True;Connect Timeout=30";
-
-    // Строка для служебного подключения к master: создание/прикрепление базы (см. DbInitializer).
-    /// <summary>
-    /// Строка подключения к системной базе master. Нужна, чтобы создать или прикрепить нашу базу.
-    /// </summary>
-    public static readonly string MasterConnectionString =
-        $@"Server=(LocalDB)\{Instance};Database=master;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=30";
-
-    /// <summary>
-    /// Ищет папку DataAccessLayer, поднимаясь от папки с exe вверх по каталогам, и возвращает путь к файлу базы.
-    /// </summary>
-    /// <returns>Полный путь к Laba2DB.mdf.</returns>
-    private static string FindDbFile()
+    /// <summary>Переменные LABA_DB_* имеют приоритет над JSON рядом с приложением.</summary>
+    public static DatabaseOptions Load(string? settingsPath = null, Func<string, string?>? getEnvironment = null)
     {
-        DirectoryInfo? dir = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (dir != null)
+        getEnvironment ??= Environment.GetEnvironmentVariable;
+        try
         {
-            string projectDir = Path.Combine(dir.FullName, "DataAccessLayer");
-            if (File.Exists(Path.Combine(projectDir, "DataAccessLayer.csproj")))
-                return Path.Combine(projectDir, "Laba2DB.mdf");
-
-            dir = dir.Parent;
+            settingsPath = Path.GetFullPath(settingsPath ?? Path.Combine(AppContext.BaseDirectory, "database.settings.json"));
+            if (!File.Exists(settingsPath))
+                throw new DataAccessException("Не найден database.settings.json рядом с приложением. Скопируйте файл настроек из проекта.");
+            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(settingsPath), new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+            }) ?? throw new JsonException("Настройки не могут быть null.");
+            string instance = getEnvironment("LABA_DB_INSTANCE") ?? settings.Instance;
+            string database = getEnvironment("LABA_DB_DATABASE") ?? settings.Database;
+            string? file = getEnvironment("LABA_DB_FILE") ?? settings.DataFile;
+            if (string.IsNullOrWhiteSpace(file))
+                file = (string.Equals(database, "Laba2Students", StringComparison.OrdinalIgnoreCase)
+                    ? FindExistingFile(settingsPath) : null) ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Laba1", database, "Students.mdf");
+            else if (!Path.IsPathRooted(file))
+                file = Path.Combine(Path.GetDirectoryName(settingsPath)!, file);
+            return new DatabaseOptions(instance, database, file);
         }
+        catch (Exception ex) when (ex is JsonException or ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            throw new DataAccessException("Проверьте Instance, Database и DataFile в database.settings.json и переменные LABA_DB_*.", ex);
+        }
+    }
 
-        // запасной вариант: рядом с exe
-        return Path.Combine(AppContext.BaseDirectory, "Laba2DB.mdf");
+    // Существующий учебный файл сохраняем на месте: не создаём молча новую базу вместо старой.
+    private static string? FindExistingFile(string settingsPath)
+    {
+        for (DirectoryInfo? dir = new(Path.GetDirectoryName(settingsPath)!); dir != null; dir = dir.Parent)
+        {
+            string file = Path.Combine(dir.FullName, "DataAccessLayer", "Laba2DB.mdf");
+            if (File.Exists(file)) return file;
+        }
+        return null;
+    }
+
+    private sealed class Settings
+    {
+        public string Instance { get; set; } = "";
+        public string Database { get; set; } = "";
+        public string? DataFile { get; set; }
     }
 }

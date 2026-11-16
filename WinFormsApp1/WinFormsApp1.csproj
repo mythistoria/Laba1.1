@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BuisinessLogic\BuisinessLogic.csproj" />
+    <Content Include="../database.settings.json" Link="database.settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
