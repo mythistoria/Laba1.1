@@ -76,7 +76,7 @@ public static class DbInitializer
         create.ExecuteNonQuery();
     }
 
-    internal static string BuildCreateCommand(DatabaseOptions options, bool attachExistingFile)
+    private static string BuildCreateCommand(DatabaseOptions options, bool attachExistingFile)
     {
         string file = options.DbFile.Replace("'", "''");
         string log = Path.ChangeExtension(options.DbFile, null) + "_log.ldf";
