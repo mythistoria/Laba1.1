@@ -20,19 +20,15 @@ public enum StorageMode
 /// </summary>
 public class BusinessLogic
 {
-    private readonly IRepository<Student> repository;
+    /// <summary>Репозиторий, используемый для хранения и чтения студентов.</summary>
+    public IRepository<Student> Repository { get; }
 
-    /// <summary>
-    /// Инициализирует базу данных и выбирает реализацию репозитория.
-    /// </summary>
-    /// <param name="mode">EF Core (по умолчанию) или Dapper.</param>
-    public BusinessLogic(StorageMode mode = StorageMode.EfCore)
+    /// <summary>Создаёт бизнес-логику с переданным репозиторием студентов.</summary>
+    /// <param name="repository">Репозиторий, предоставляющий операции хранения студентов.</param>
+    public BusinessLogic(IRepository<Student> repository)
     {
-        DbInitializer.Init();
-
-        repository = mode == StorageMode.Dapper
-            ? new DapperRepository()
-            : new EntityRepository();
+        ArgumentNullException.ThrowIfNull(repository);
+        Repository = repository;
     }
 
     /// <summary>
@@ -51,7 +47,7 @@ public class BusinessLogic
             return false;
         }
 
-        repository.Add(new Student
+        Repository.Add(new Student
         {
             Name = newName.Trim(),
             Speciality = newSpeciality.Trim(),
@@ -68,14 +64,14 @@ public class BusinessLogic
     /// <returns>true - удалено; false - номер вне диапазона.</returns>
     public bool DeleteStudent(int index)
     {
-        List<Student> students = repository.GetAll();
+        List<Student> students = Repository.GetAll();
 
         if (index < 0 || index >= students.Count)
         {
             return false;
         }
 
-        return repository.Delete(students[index].ID);
+        return Repository.Delete(students[index].ID);
     }
 
     /// <summary>
@@ -84,7 +80,7 @@ public class BusinessLogic
     /// <returns>Массив строк [ID, ФИО, специальность, группа].</returns>
     public string[][] GetStudents()
     {
-        List<Student> students = repository.GetAll();
+        List<Student> students = Repository.GetAll();
         string[][] result = new string[students.Count][];
 
         for (int i = 0; i < students.Count; i++)
@@ -108,7 +104,7 @@ public class BusinessLogic
     /// <returns>true - удалено; false - ID не существует.</returns>
     public bool DeleteStudentById(int id)
     {
-        return repository.Delete(id);
+        return Repository.Delete(id);
     }
 
     /// <summary>
@@ -119,7 +115,7 @@ public class BusinessLogic
     {
         Dictionary<string, int> result = new Dictionary<string, int>();
 
-        foreach (Student student in repository.GetAll())
+        foreach (Student student in Repository.GetAll())
         {
             if (!result.ContainsKey(student.Speciality))
                 result.Add(student.Speciality, 1);

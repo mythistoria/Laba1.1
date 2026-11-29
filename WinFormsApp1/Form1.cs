@@ -1,5 +1,5 @@
 using BL;
-
+using Ninject;
 
 namespace WinFormsApp1
 {
@@ -10,6 +10,7 @@ namespace WinFormsApp1
     {
         /// <summary>Текущий экземпляр бизнес-логики для выбранного режима хранения.</summary>
         private BusinessLogic? logic;
+        private IKernel? kernel;
 
         // выбор реализации доступа к данным: EF Core или Dapper
         /// <summary>Список выбора реализации доступа к данным.</summary>
@@ -32,6 +33,7 @@ namespace WinFormsApp1
 
             cmbMode.SelectedIndex = 0;
             cmbMode.SelectedIndexChanged += (s, e) => Connect();
+            FormClosed += (s, e) => kernel?.Dispose();
             Connect();
         }
 
@@ -40,13 +42,24 @@ namespace WinFormsApp1
         /// </summary>
         private void Connect()
         {
+            IKernel? newKernel = null;
             try
             {
-                logic = new BusinessLogic(cmbMode.SelectedIndex == 1 ? StorageMode.Dapper : StorageMode.EfCore);
+                StorageMode mode = cmbMode.SelectedIndex == 1 ? StorageMode.Dapper : StorageMode.EfCore;
+                newKernel = new StandardKernel(new SimpleConfigModule(mode));
+                BusinessLogic newLogic = newKernel.Get<BusinessLogic>();
+
+                kernel?.Dispose();
+                kernel = newKernel;
+                newKernel = null;
+                logic = newLogic;
                 RefreshTable();
             }
             catch (Exception ex)
             {
+                newKernel?.Dispose();
+                kernel?.Dispose();
+                kernel = null;
                 logic = null;
                 dgvStudents.Rows.Clear();
                 MessageBox.Show(

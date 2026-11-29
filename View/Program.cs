@@ -1,4 +1,5 @@
 using BL;
+using Ninject;
 
 namespace View;
 /// <summary>
@@ -20,14 +21,19 @@ internal class Program
 
         try
         {
-            logic = new BusinessLogic(mode);
+            using var ninjectKernel = new StandardKernel(new SimpleConfigModule(mode));
+            logic = ninjectKernel.Get<BusinessLogic>();
+            RunMenu();
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Не удалось подключиться к базе данных:\n" + (ex.InnerException ?? ex).Message);
-            return;
+            Console.WriteLine("Не удалось запустить приложение:\n" + (ex.InnerException ?? ex).Message);
         }
+    }
 
+    /// <summary>Запускает консольное меню и обрабатывает команды пользователя.</summary>
+    private static void RunMenu()
+    {
         string[] items =
         {
             "Показать таблицу",
