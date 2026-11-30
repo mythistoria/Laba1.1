@@ -1,16 +1,20 @@
 using System.Globalization;
+using AppStartup;
 using BL;
+using Ninject;
 
 namespace WinFormsApp1;
 
 public partial class Form1 : Form
 {
     private BusinessLogic? logic;
+    private IKernel? kernel;
     private bool requiresRefresh;
     private readonly ComboBox cmbMode = new() { Left = 40, Top = 128, Width = 220 };
     private readonly Label lblMode = new() { Left = 270, Top = 134, Width = 420, Text = "Реализация доступа к данным" };
     private readonly Button btnReconnect = new() { Left = 710, Top = 126, Width = 250, Height = 34, Text = "Подключить / обновить" };
 
+    /// <summary>Настраивает форму и освобождает контейнер при уничтожении формы.</summary>
     public Form1()
     {
         InitializeComponent();
@@ -26,20 +30,35 @@ public partial class Form1 : Form
         };
         UpdateActions();
         Shown += (s, e) => Connect();
+        Disposed += (s, e) => kernel?.Dispose();
     }
 
+    /// <summary>Подключает выбранное хранилище и заменяет контейнер при успешном обновлении таблицы.</summary>
     private void Connect()
     {
+        IKernel? pendingKernel = null;
         try
         {
-            logic = BusinessLogicFactory.Create(cmbMode.SelectedIndex == 1 ? StorageMode.Dapper : StorageMode.EfCore);
+            var mode = cmbMode.SelectedIndex == 1 ? StorageMode.Dapper : StorageMode.EfCore;
+            pendingKernel = ApplicationStartup.CreateKernel(mode);
+            logic = pendingKernel.Get<BusinessLogic>();
             RefreshTable();
+
+            kernel?.Dispose();
+            kernel = pendingKernel;
+            pendingKernel = null;
         }
         catch (StorageUnavailableException ex)
         {
+            kernel?.Dispose();
+            kernel = null;
             logic = null;
             dgvStudents.Rows.Clear();
             ShowStorageError(ex.Message);
+        }
+        finally
+        {
+            pendingKernel?.Dispose();
         }
         UpdateActions();
     }

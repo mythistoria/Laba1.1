@@ -37,7 +37,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Student>(entity =>
         {
             entity.ToTable("Students");
-            entity.HasKey(s => s.Id);
+            entity.HasKey(s => s.ID);
+            entity.Property(s => s.ID).HasColumnName("Id").ValueGeneratedOnAdd();
             entity.Property(s => s.Name).HasMaxLength(200).IsRequired();
             entity.Property(s => s.Speciality).HasMaxLength(200).IsRequired();
             // GROUP - зарезервированное слово SQL, поэтому колонка называется GroupName

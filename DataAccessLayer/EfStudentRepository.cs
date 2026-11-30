@@ -1,3 +1,4 @@
+using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Model;
 
@@ -5,29 +6,41 @@ namespace DataAccessLayer;
 
 public sealed class EfStudentRepository(DatabaseOptions options) : IRepository<Student>
 {
-    public int Create(Student item) => StorageErrors.Run(() =>
+    public int Add(Student item) => StorageErrors.Run(() =>
     {
         using var db = new AppDbContext(options);
         db.Students.Add(item);
         db.SaveChanges();
-        return item.Id;
+        return item.ID;
     });
 
-    public List<Student> ReadAll() => StorageErrors.Run(() =>
+    public List<Student> GetAll() => StorageErrors.Run(() =>
     {
         using var db = new AppDbContext(options);
-        return db.Students.AsNoTracking().OrderBy(s => s.Id).ToList();
+        return db.Students.AsNoTracking().OrderBy(s => s.ID).ToList();
     });
 
-    public Student? ReadById(int id) => StorageErrors.Run(() =>
+    public Student? GetById(int id) => StorageErrors.Run(() =>
     {
         using var db = new AppDbContext(options);
-        return db.Students.AsNoTracking().FirstOrDefault(s => s.Id == id);
+        return db.Students.AsNoTracking().FirstOrDefault(s => s.ID == id);
     });
 
     public bool Delete(int id) => StorageErrors.Run(() =>
     {
         using var db = new AppDbContext(options);
-        return db.Students.Where(s => s.Id == id).ExecuteDelete() == 1;
+        return db.Students.Where(s => s.ID == id).ExecuteDelete() == 1;
+    });
+
+    /// <inheritdoc />
+    public void Save(Student item) => StorageErrors.Run(() =>
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        using var db = new AppDbContext(options);
+        var stored = db.Students.SingleOrDefault(s => s.ID == item.ID)
+            ?? throw new KeyNotFoundException("Студент не найден.");
+        db.Entry(stored).CurrentValues.SetValues(item);
+        db.SaveChanges();
+        return true;
     });
 }

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
-using DataAccessLayer;
+using Contracts;
 using Model;
 
 namespace BL;
@@ -10,6 +10,8 @@ public class BusinessLogic
 {
     private readonly IRepository<Student> repository;
 
+    /// <summary>Создаёт бизнес-логику с репозиторием, переданным извне.</summary>
+    /// <param name="repository">Репозиторий для чтения и сохранения студентов.</param>
     public BusinessLogic(IRepository<Student> repository)
     {
         this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
@@ -22,7 +24,7 @@ public class BusinessLogic
         group = group?.Trim() ?? "";
         var error = StudentRules.Validate(name, speciality, group);
         if (error != null) return error;
-        Execute(() => repository.Create(new Student { Name = name, Speciality = speciality, Group = group }), true);
+        Execute(() => repository.Add(new Student { Name = name, Speciality = speciality, Group = group }), true);
         return new OperationResult(true);
     }
 
@@ -30,11 +32,11 @@ public class BusinessLogic
     public bool DeleteStudent(int id) => id > 0 && Execute(() => repository.Delete(id), true);
 
     /// <summary>Строки [ФИО, специальность, группа, ID]. Интерфейсам не нужен Model.Student.</summary>
-    public string[][] GetStudents() => Execute(() => repository.ReadAll()
-        .Select(s => new[] { s.Name, s.Speciality, s.Group, s.Id.ToString(CultureInfo.InvariantCulture) })
+    public string[][] GetStudents() => Execute(() => repository.GetAll()
+        .Select(s => new[] { s.Name, s.Speciality, s.Group, s.ID.ToString(CultureInfo.InvariantCulture) })
         .ToArray());
 
-    public Dictionary<string, int> GetHistogram() => Execute(() => repository.ReadAll()
+    public Dictionary<string, int> GetHistogram() => Execute(() => repository.GetAll()
         .GroupBy(s => s.Speciality)
         .ToDictionary(g => g.Key, g => g.Count()));
 

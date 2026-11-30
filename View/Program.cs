@@ -1,4 +1,6 @@
+using AppStartup;
 using BL;
+using Ninject;
 
 namespace View;
 /// <summary>
@@ -9,7 +11,7 @@ internal class Program
     static BusinessLogic logic = null!;
     
     /// <summary>
-    /// Точка входа: выбирает режим хранения (аргумент dapper - Dapper, иначе EF Core), подключается к базе и запускает цикл меню.
+    /// Выбирает хранилище, подготавливает базу и запускает меню. Освобождает контейнер при выходе.
     /// </summary>
     /// <param name="args">Аргументы командной строки.</param>
     static void Main(string[] args)
@@ -19,14 +21,19 @@ internal class Program
 
         try
         {
-            logic = BusinessLogicFactory.Create(mode);
+            using var kernel = ApplicationStartup.CreateKernel(mode);
+            logic = kernel.Get<BusinessLogic>();
+            RunMenu();
         }
         catch (StorageUnavailableException ex)
         {
             Console.WriteLine(ex.Message);
-            return;
         }
+    }
 
+    /// <summary>Обрабатывает команды консольного меню до выхода пользователя.</summary>
+    private static void RunMenu()
+    {
         string[] items =
         {
             "Показать таблицу",

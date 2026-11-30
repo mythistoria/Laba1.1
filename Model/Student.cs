@@ -3,12 +3,12 @@ namespace Model;
 /// <summary>
 /// Доменный объект: студент. Хранится в таблице Students.
 /// </summary>
-public class Student
+public class Student : IDomainObject
 {
     /// <summary>
     /// Первичный ключ. Значение выдаёт база данных (IDENTITY), вручную не задаётся.
     /// </summary>
-    public int Id { get; set; }
+    public int ID { get; set; }
     /// <summary>
     /// ФИО студента.
     /// </summary>

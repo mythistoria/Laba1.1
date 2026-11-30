@@ -1,3 +1,4 @@
+using Contracts;
 using Microsoft.Data.SqlClient;
 
 namespace DataAccessLayer;
