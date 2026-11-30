@@ -1,108 +1,86 @@
-﻿namespace WinFormsApp1
+namespace WinFormsApp1;
+
+partial class Form1
 {
-    partial class Form1
+    private TextBox nameInput = null!;
+    private TextBox specialityInput = null!;
+    private TextBox groupInput = null!;
+    private Button addButton = null!;
+    private Button deleteButton = null!;
+    private Label statusLabel = null!;
+    private DataGridView studentsGrid = null!;
+
+    private void InitializeComponent()
     {
-        /// <summary>
-        ///  Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        ///  Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
+        var layout = new TableLayoutPanel();
+        var fields = new TableLayoutPanel();
+        var actions = new FlowLayoutPanel();
+        nameInput = new TextBox { Dock = DockStyle.Fill };
+        specialityInput = new TextBox { Dock = DockStyle.Fill };
+        groupInput = new TextBox { Dock = DockStyle.Fill };
+        addButton = new Button { Text = "Добавить студента", AutoSize = true };
+        deleteButton = new Button { Text = "Удалить выбранного", AutoSize = true, Enabled = false };
+        statusLabel = new Label { AutoSize = true, ForeColor = SystemColors.HotTrack };
+        studentsGrid = new DataGridView
         {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
-            base.Dispose(disposing);
-        }
+            Dock = DockStyle.Fill,
+            ReadOnly = true,
+            AllowUserToAddRows = false,
+            AllowUserToDeleteRows = false,
+            MultiSelect = false,
+            RowHeadersVisible = false,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        };
 
-        #region Windows Form Designer generated code
+        SuspendLayout();
+        fields.Dock = DockStyle.Top;
+        fields.AutoSize = true;
+        fields.ColumnCount = 2;
+        fields.RowCount = 3;
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        fields.Controls.Add(new Label { Text = "ФИО", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+        fields.Controls.Add(nameInput, 1, 0);
+        fields.Controls.Add(new Label { Text = "Специальность", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+        fields.Controls.Add(specialityInput, 1, 1);
+        fields.Controls.Add(new Label { Text = "Группа", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+        fields.Controls.Add(groupInput, 1, 2);
 
-        /// <summary>
-        ///  Required method for Designer support - do not modify
-        ///  the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
+        actions.AutoSize = true;
+        actions.Dock = DockStyle.Top;
+        actions.Controls.AddRange([addButton, deleteButton]);
+
+        studentsGrid.Columns.Add(new DataGridViewTextBoxColumn
         {
-            buttonAdd = new Button();
-            buttonDelete = new Button();
-            buttonHistogram = new Button();
-            dgvStudents = new DataGridView();
-            ((System.ComponentModel.ISupportInitialize)dgvStudents).BeginInit();
-            SuspendLayout();
-            // 
-            // buttonAdd
-            // 
-            buttonAdd.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            buttonAdd.Location = new Point(40, 24);
-            buttonAdd.Name = "buttonAdd";
-            buttonAdd.Size = new Size(300, 96);
-            buttonAdd.TabIndex = 0;
-            buttonAdd.Text = "Добавить студента";
-            buttonAdd.UseVisualStyleBackColor = true;
-            buttonAdd.Click += buttonAdd_Click;
-            // 
-            // buttonDelete
-            // 
-            buttonDelete.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            buttonDelete.Location = new Point(401, 24);
-            buttonDelete.Name = "buttonDelete";
-            buttonDelete.Size = new Size(300, 96);
-            buttonDelete.TabIndex = 1;
-            buttonDelete.Text = "Удалить студента";
-            buttonDelete.UseVisualStyleBackColor = true;
-            buttonDelete.Click += buttonDelete_Click;
-            // 
-            // buttonHistogram
-            // 
-            buttonHistogram.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            buttonHistogram.Location = new Point(765, 24);
-            buttonHistogram.Name = "buttonHistogram";
-            buttonHistogram.Size = new Size(300, 96);
-            buttonHistogram.TabIndex = 2;
-            buttonHistogram.Text = "Гистограмма";
-            buttonHistogram.UseVisualStyleBackColor = true;
-            buttonHistogram.Click += buttonHistogram_Click;
-            // 
-            // dgvStudents
-            // 
-            dgvStudents.AllowUserToAddRows = false;
-            dgvStudents.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvStudents.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvStudents.Dock = DockStyle.Bottom;
-            dgvStudents.Location = new Point(0, 169);
-            dgvStudents.MultiSelect = false;
-            dgvStudents.Name = "dgvStudents";
-            dgvStudents.ReadOnly = true;
-            dgvStudents.RowHeadersWidth = 62;
-            dgvStudents.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvStudents.Size = new Size(1104, 466);
-            dgvStudents.TabIndex = 3;
-            // 
-            // Form1
-            // 
-            AutoScaleDimensions = new SizeF(11F, 25F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1104, 635);
-            Controls.Add(dgvStudents);
-            Controls.Add(buttonHistogram);
-            Controls.Add(buttonDelete);
-            Controls.Add(buttonAdd);
-            Name = "Form1";
-            Text = "Деканат";
-            ((System.ComponentModel.ISupportInitialize)dgvStudents).EndInit();
-            ResumeLayout(false);
-        }
+            Name = "StudentId", HeaderText = "ID", FillWeight = 18, ValueType = typeof(int),
+            SortMode = DataGridViewColumnSortMode.Automatic
+        });
+        studentsGrid.Columns.Add("StudentName", "ФИО");
+        studentsGrid.Columns.Add("Speciality", "Специальность");
+        studentsGrid.Columns.Add("Group", "Группа");
 
-        #endregion
+        layout.Dock = DockStyle.Fill;
+        layout.Padding = new Padding(12);
+        layout.ColumnCount = 1;
+        layout.RowCount = 4;
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.Controls.Add(fields, 0, 0);
+        layout.Controls.Add(actions, 0, 1);
+        layout.Controls.Add(statusLabel, 0, 2);
+        layout.Controls.Add(studentsGrid, 0, 3);
 
-        private Button buttonAdd;
-        private Button buttonDelete;
-        private Button buttonHistogram;
-        private DataGridView dgvStudents;
+        AcceptButton = addButton;
+        AutoScaleMode = AutoScaleMode.Font;
+        ClientSize = new Size(750, 450);
+        MinimumSize = new Size(520, 340);
+        StartPosition = FormStartPosition.CenterScreen;
+        Text = "Деканат — лабораторная №4";
+        Controls.Add(layout);
+        ResumeLayout(false);
     }
 }

@@ -1,17 +1,15 @@
-namespace WinFormsApp1
+using Presenter;
+
+namespace WinFormsApp1;
+
+/// <summary>Точка входа приложения Windows Forms.</summary>
+internal static class Program
 {
-    internal static class Program
+    /// <summary>Настраивает WinForms и передаёт Presenter фабрику главного окна.</summary>
+    [STAThread]
+    private static void Main()
     {
-        /// <summary>
-        /// Точка входа WinForms-приложения: настройка и запуск главной формы.
-        /// </summary>
-        [STAThread]
-        static void Main()
-        {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
-        }
+        ApplicationConfiguration.Initialize();
+        StudentPresenter.Run(() => new Form1());
     }
 }

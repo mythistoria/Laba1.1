@@ -9,10 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BuisinessLogic\BuisinessLogic.csproj" />
-    <ProjectReference Include="../AppStartup/AppStartup.csproj" />
-    <PackageReference Include="Ninject" Version="3.3.6" />
-    <Content Include="../database.settings.json" Link="database.settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <ProjectReference Include="../Presenter/Presenter.csproj" />
   </ItemGroup>
 
 </Project>

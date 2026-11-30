@@ -1,4 +1,4 @@
-namespace BL;
+namespace Model;
 
 public static class StudentRules
 {

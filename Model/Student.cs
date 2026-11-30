@@ -1,12 +1,12 @@
 namespace Model;
 
 /// <summary>
-/// Доменный объект: студент. Хранится в таблице Students.
+/// Доменный объект: студент. Хранится в списке модели.
 /// </summary>
 public class Student : IDomainObject
 {
     /// <summary>
-    /// Первичный ключ. Значение выдаёт база данных (IDENTITY), вручную не задаётся.
+    /// Стабильный идентификатор, который назначает модель при добавлении.
     /// </summary>
     public int ID { get; set; }
     /// <summary>
@@ -18,7 +18,7 @@ public class Student : IDomainObject
     /// </summary>
     public string Speciality { get; set; } = "";
     /// <summary>
-    /// Учебная группа (в таблице колонка называется GroupName, т.к. GROUP - служебное слово SQL).
+    /// Учебная группа студента.
     /// </summary>
     public string Group { get; set; } = "";
 }
