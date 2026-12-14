@@ -17,6 +17,7 @@ partial class StudentView
     private ColumnHeader specialityColumn = null!;
     private ColumnHeader groupColumn = null!;
 
+    /// <summary>Создаёт элементы формы, задаёт их расположение и подключает обработчики событий.</summary>
     private void InitializeComponent()
     {
         nameLabel = new Label();
