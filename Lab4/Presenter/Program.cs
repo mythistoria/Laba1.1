@@ -3,8 +3,10 @@ using View;
 
 namespace Presenter;
 
+/// <summary>Точка входа приложения Windows Forms.</summary>
 internal static class Program
 {
+    /// <summary>Создаёт модель и форму, связывает их через Presenter и запускает форму.</summary>
     [STAThread]
     private static void Main()
     {
