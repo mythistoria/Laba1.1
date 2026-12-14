@@ -23,7 +23,7 @@ Presenter ──► Model
 ## Структура решения
 
 ```text
-Lab4/
+./
 ├── Lab4.sln
 ├── Model/
 │   ├── Model.csproj
@@ -98,7 +98,7 @@ ID выдаётся последовательно начиная с 1 в пре
 
 ## Сборка и запуск
 
-Нужен SDK .NET 10. Из каталога `Lab4` на Windows выполните команды
+Нужен SDK .NET 10. На Windows выполните команды из корня репозитория
 
 ```sh
 dotnet build Lab4.sln
