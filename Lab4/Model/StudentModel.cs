@@ -2,13 +2,19 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Model;
 
+/// <summary>Хранит студентов в памяти и проверяет данные при добавлении.</summary>
 public sealed class StudentModel : IModel<Student>
 {
     private readonly List<Student> _students = [];
     private int _nextId = 1;
 
+    /// <inheritdoc />
     public event DataChangedDelegate? DataChanged;
 
+    /// <summary>Проверяет поля и сохраняет нормализованную копию студента с новым ID.</summary>
+    /// <param name="item">Данные нового студента с ID, равным нулю.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="item"/> равен <see langword="null"/>.</exception>
+    /// <exception cref="ValidationException">Данные студента нарушают правила добавления.</exception>
     public void Insert(Student item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -26,6 +32,8 @@ public sealed class StudentModel : IModel<Student>
         InvokeDataChanged();
     }
 
+    /// <summary>Удаляет студента по позиции. Индекс вне диапазона оставляет список без изменений.</summary>
+    /// <param name="index">Позиция студента в текущем списке, начиная с нуля.</param>
     public void Delete(int index)
     {
         if (index < 0 || index >= _students.Count)
@@ -35,6 +43,7 @@ public sealed class StudentModel : IModel<Student>
         InvokeDataChanged();
     }
 
+    /// <summary>Удаляет пробелы по краям и проверяет заполненность и длину поля.</summary>
     private static string NormalizeField(string? value, string label, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -47,6 +56,7 @@ public sealed class StudentModel : IModel<Student>
         return normalized;
     }
 
+    /// <summary>Публикует снимок списка в порядке колонок ID, ФИО, специальность, группа.</summary>
     private void InvokeDataChanged()
     {
         var data = new List<List<object>>();
